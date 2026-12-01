@@ -29,6 +29,21 @@
             </label>
             <button class="self-end rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700">Consultar disponibilidad</button>
         </form>
+
+        @if(isset($availableRooms) && $availableRooms->isNotEmpty())
+            <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Habitaciones aptas para Check-in inmediato (limpias y disponibles)</h4>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach($availableRooms as $room)
+                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm">
+                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                            #{{ $room->number }} · {{ $room->category?->name }}
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         @include('reservations.form')
     </div>
 @endsection

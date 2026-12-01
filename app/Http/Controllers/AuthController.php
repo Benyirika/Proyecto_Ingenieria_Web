@@ -60,8 +60,8 @@ class AuthController extends Controller
 
     private function redirectByRole(User $user): RedirectResponse
     {
-        return $user->role === 'limpieza'
-            ? redirect()->route('housekeeping.index')
+        return $user->isHousekeeping()
+            ? redirect()->route('hk.panel')
             : redirect()->route('dashboard');
     }
 }

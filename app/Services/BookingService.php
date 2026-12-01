@@ -389,6 +389,8 @@ class BookingService
                 $room = Room::query()
                     ->where('branch_id', $reservation->branch_id)
                     ->where('room_category_id', $roomRequest->room_category_id)
+                    ->where('estado_operativo', 'disponible')
+                    ->where('estado_limpieza', 'limpia')
                     ->where('physical_status', 'limpia')
                     ->whereDoesntHave('currentStay')
                     ->orderBy('number')
@@ -400,6 +402,10 @@ class BookingService
                         'reservation' => 'No hay una habitación limpia disponible para completar el check-in.',
                     ]);
                 }
+
+                $room->update([
+                    'estado_operativo' => 'ocupada',
+                ]);
 
                 $room->reservationStays()->create([
                     'reservation_id' => $reservation->id,
@@ -467,7 +473,11 @@ class BookingService
             foreach ($stays as $stay) {
                 $stay->update(['ended_at' => now()]);
                 $stay->room()->update([
+                    'estado_limpieza' => 'sucia',
+                    'prioridad_limpieza' => 'alta',
                     'physical_status' => 'sucia',
+                    'priority' => 'alta',
+                    'estado_operativo' => 'disponible',
                     'cleaning_notes' => 'Check-out completado. Requiere limpieza.',
                 ]);
             }
@@ -492,6 +502,7 @@ class BookingService
             if ($reservation->booking_status !== 'check_in'
                 || (int) $newRoom->branch_id !== (int) $reservation->branch_id
                 || $newRoom->physical_status !== 'limpia'
+                || $newRoom->estado_limpieza !== 'limpia'
                 || $newRoom->currentStay()->exists()) {
                 throw ValidationException::withMessages([
                     'new_room_id' => 'La habitación de destino debe estar limpia y libre en la misma sucursal.',
@@ -521,6 +532,8 @@ class BookingService
             $activeStay->update(['ended_at' => now(), 'reason' => 'Reubicación: '.$reason]);
             $activeStay->room()->update([
                 'physical_status' => 'mantenimiento',
+                'estado_operativo' => 'mantenimiento',
+                'estado_limpieza' => 'sucia',
                 'has_maintenance_alert' => true,
                 'maintenance_incident' => $reason,
             ]);

@@ -10,8 +10,8 @@ class RoomPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin() || in_array($user->role, ['recepcion', 'limpieza'], true)
-            && $user->branch_id !== null;
+        return $user->isAdmin() || (($user->role === 'recepcion' || $user->isHousekeeping())
+            && $user->branch_id !== null);
     }
 
     public function view(User $user, Room $room): Response|bool
@@ -20,7 +20,7 @@ class RoomPolicy
             return true;
         }
 
-        if (! in_array($user->role, ['recepcion', 'limpieza'], true) || $user->branch_id === null) {
+        if (($user->role !== 'recepcion' && ! $user->isHousekeeping()) || $user->branch_id === null) {
             return false;
         }
 
@@ -35,7 +35,7 @@ class RoomPolicy
             return true;
         }
 
-        if ($user->role !== 'limpieza' || $user->branch_id === null) {
+        if (! $user->isHousekeeping() || $user->branch_id === null) {
             return false;
         }
 
@@ -52,7 +52,7 @@ class RoomPolicy
     public function resolveReport(User $user, Room $room): Response|bool
     {
         return $user->isAdmin()
-            || ($user->role === 'limpieza'
+            || ($user->isHousekeeping()
                 && $user->branch_id !== null
                 && (int) $user->branch_id === (int) $room->branch_id);
     }

@@ -39,6 +39,8 @@ class HousekeepingReportController extends Controller
             if ($report->report_type === 'averia') {
                 $room->update([
                     'physical_status' => 'mantenimiento',
+                    'estado_limpieza' => 'mantenimiento',
+                    'estado_operativo' => 'mantenimiento',
                     'has_maintenance_alert' => true,
                     'maintenance_incident' => $report->description,
                 ]);

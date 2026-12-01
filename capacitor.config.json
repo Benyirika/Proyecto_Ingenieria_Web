@@ -1,0 +1,21 @@
+{
+    "appId": "pe.luxstay.housekeeping",
+    "appName": "LuxStay Housekeeping",
+    "webDir": "public",
+    "server": {
+        "url": "http://localhost:8000/hk/login",
+        "cleartext": true,
+        "androidScheme": "https"
+    },
+    "android": {
+        "allowMixedContent": true,
+        "backgroundColor": "#0b192c"
+    },
+    "plugins": {
+        "SplashScreen": {
+            "launchShowDuration": 1500,
+            "backgroundColor": "#0b192c",
+            "showSpinner": false
+        }
+    }
+}

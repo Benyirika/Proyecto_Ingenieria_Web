@@ -1,9 +1,17 @@
-const CACHE_NAME = 'luxstay-static-v1';
+const CACHE_NAME = 'luxstay-static-v2';
 const OFFLINE_URL = '/offline.html';
+const PRECACHE_URLS = [
+    OFFLINE_URL,
+    '/manifest.webmanifest',
+    '/icons/luxstay.svg',
+    '/icons/icon-192.png',
+    '/icons/icon-512.png',
+    '/icons/apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll([OFFLINE_URL, '/icons/luxstay.svg'])),
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)),
     );
     self.skipWaiting();
 });

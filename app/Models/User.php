@@ -48,6 +48,11 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isHousekeeping(): bool
+    {
+        return in_array($this->role, ['limpieza', 'housekeeping'], true);
+    }
+
     public function belongsToBranch(int $branchId): bool
     {
         return $this->isAdmin() || $this->branch_id === $branchId;

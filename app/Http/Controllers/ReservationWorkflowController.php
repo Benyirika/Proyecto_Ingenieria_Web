@@ -30,7 +30,34 @@ class ReservationWorkflowController extends Controller
     {
         Gate::authorize('update', $reservation);
 
-        return $this->backToBranch($bookings->checkOut($reservation, request()->user()), 'Check-out completado; habitaciones enviadas a limpieza.');
+        $updated = $bookings->checkOut($reservation, request()->user());
+
+        // Regla de Housekeeping: cuando se ejecuta el check-out de una reserva/estancia,
+        // la habitación física asociada debe actualizarse a estado_limpieza = 'sucia' (y prioridad_limpieza = 'alta' o 'normal'),
+        // evitando que quede lista para usarse inmediatamente.
+        $checkoutStays = $updated->roomStays()
+            ->where(function ($query) use ($updated): void {
+                $query->where('ended_at', $updated->checked_out_at)
+                    ->orWhereNull('ended_at');
+            })
+            ->where(function ($query): void {
+                $query->whereNull('reason')
+                    ->orWhere('reason', 'not like', 'Reubicación%');
+            })
+            ->get();
+
+        foreach ($checkoutStays as $stay) {
+            $stay->room?->update([
+                'estado_limpieza' => 'sucia',
+                'prioridad_limpieza' => 'alta',
+                'physical_status' => 'sucia',
+                'priority' => 'alta',
+                'estado_operativo' => 'disponible',
+                'cleaning_notes' => 'Check-out completado. Requiere limpieza.',
+            ]);
+        }
+
+        return $this->backToBranch($updated, 'Check-out completado; habitaciones enviadas a limpieza.');
     }
 
     public function cancel(Request $request, Reservation $reservation, BookingService $bookings): RedirectResponse
@@ -69,6 +96,15 @@ class ReservationWorkflowController extends Controller
         );
 
         return $this->backToBranch($updated, 'Reubicación completada; se registró la estancia y la incidencia.');
+    }
+
+    public function availableRooms(Request $request)
+    {
+        return Room::query()
+            ->where('estado_operativo', 'disponible')
+            ->where('estado_limpieza', 'limpia')
+            ->when($request->filled('branch_id'), fn ($query) => $query->where('branch_id', $request->branch_id))
+            ->get();
     }
 
     private function backToBranch(Reservation $reservation, string $message): RedirectResponse
